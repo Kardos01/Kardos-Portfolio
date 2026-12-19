@@ -25,3 +25,6 @@ dist-ssr
 
 .config/
 !.env
+
+# Private notes — never commit
+PORTFOLIO-GUIDE.md

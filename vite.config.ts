@@ -1,14 +1,24 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
-import path from "path";
+import path from "node:path";
 
-export default defineConfig({
-  plugins: [react()],
-  base: "/Kardos-Portfolio/", // Keeps your GitHub Pages path valid
-  resolve: {
-    alias: {
-      // 📄 Change "./src" to "./client" to match your project folder structure
-      "@": path.resolve(__dirname, "./client"), 
+// Site location is configured in `.env`:
+//   VITE_BASE_PATH  -> "/Kardos-Portfolio/" on GitHub Pages, "/" on a custom domain
+//   VITE_SITE_URL   -> absolute public URL, used for SEO / social preview tags
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "VITE_");
+
+  return {
+    plugins: [react()],
+    base: env.VITE_BASE_PATH || "/",
+    resolve: {
+      alias: {
+        "@": path.resolve(import.meta.dirname, "./client"),
+      },
     },
-  },
+    build: {
+      // three.js is ~1 MB but is lazy-loaded after the page renders.
+      chunkSizeWarningLimit: 1200,
+    },
+  };
 });
